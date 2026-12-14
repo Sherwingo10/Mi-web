@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sergio · Criminología</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --card: rgba(22, 26, 36, 0.78);
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #e8eaf0;
+      --muted: #8a91a3;
+      --accent: #c8102e;
+      --accent-2: #f2b134;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body { height: 100%; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Fondo animado */
+    canvas#bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+    }
+
+    .glow {
+      position: fixed;
+      width: 520px;
+      height: 520px;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.25;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .glow.one { background: var(--accent); top: -180px; left: -160px; }
+    .glow.two { background: #2a4cff; bottom: -200px; right: -160px; }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 40px 32px 32px;
+      text-align: center;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+      transform-style: preserve-3d;
+      transition: transform 0.15s ease-out;
+      animation: entrar 0.9s cubic-bezier(.2,.8,.2,1) both;
+    }
+
+    @keyframes entrar {
+      from { opacity: 0; transform: translateY(30px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Cinta tipo "escena del crimen" */
+    .tape {
+      position: absolute;
+      top: 18px;
+      right: -38px;
+      transform: rotate(35deg);
+      background: repeating-linear-gradient(45deg, var(--accent-2) 0 14px, #111 14px 28px);
+      width: 160px;
+      height: 8px;
+      opacity: 0.8;
+      border-radius: 2px;
+    }
+    .card { overflow: hidden; }
+
+    .avatar {
+      width: 104px;
+      height: 104px;
+      margin: 0 auto 20px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 42px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      background: linear-gradient(135deg, var(--accent), #5b0a17);
+      box-shadow: 0 0 0 4px rgba(200, 16, 46, 0.18), 0 0 40px rgba(200, 16, 46, 0.35);
+    }
+
+    h1 {
+      font-size: 2.1rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .role {
+      margin-top: 6px;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: var(--accent-2);
+      min-height: 1.4em;
+    }
+    .role .cursor {
+      display: inline-block;
+      width: 2px;
+      background: var(--accent-2);
+      margin-left: 2px;
+      animation: parpadeo 1s steps(1) infinite;
+    }
+    @keyframes parpadeo { 50% { opacity: 0; } }
+
+    .bio {
+      margin: 20px 0 28px;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 0.97rem;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+    .tag {
+      font-size: 0.78rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text);
+    }
+
+    .buttons {
+      display: grid;
+      gap: 12px;
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+      transition: transform 0.15s, background 0.2s, border-color 0.2s, box-shadow 0.2s;
+      font-family: inherit;
+    }
+    .btn:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+    .btn:active { transform: translateY(0); }
+
+    .btn.primary {
+      background: linear-gradient(135deg, var(--accent), #8e0b21);
+      border-color: transparent;
+      box-shadow: 0 10px 30px rgba(200, 16, 46, 0.35);
+    }
+    .btn.primary:hover { box-shadow: 0 14px 36px rgba(200, 16, 46, 0.5); }
+
+    .btn.secret {
+      border-style: dashed;
+      border-color: rgba(242, 177, 52, 0.5);
+      color: var(--accent-2);
+    }
+
+    .btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+    footer {
+      margin-top: 26px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      opacity: 0.7;
+    }
+
+    /* Modal del mensaje secreto */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: grid;
+      place-items: center;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+      padding: 24px;
+    }
+    .modal.open { opacity: 1; pointer-events: auto; }
+
+    .file {
+      width: 100%;
+      max-width: 380px;
+      background: #f3ead2;
+      color: #1d1a14;
+      border-radius: 6px;
+      padding: 28px 26px 24px;
+      font-family: "Courier New", Courier, monospace;
+      position: relative;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+      transform: scale(0.9) rotate(-2deg);
+      transition: transform 0.35s cubic-bezier(.2,.9,.3,1.3);
+    }
+    .modal.open .file { transform: scale(1) rotate(-1deg); }
+
+    .stamp {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      border: 3px solid var(--accent);
+      color: var(--accent);
+      padding: 4px 10px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+      transform: rotate(10deg);
+      opacity: 0.85;
+    }
+    .file h2 {
+      font-size: 1rem;
+      letter-spacing: 2px;
+      margin-bottom: 16px;
+    }
+    .file p {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      min-height: 4.8em;
+    }
+    .file .close {
+      margin-top: 20px;
+      background: #1d1a14;
+      color: #f3ead2;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+      width: 100%;
+    }
+    .file .close:hover { background: #000; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg"></canvas>
+  <div class="glow one"></div>
+  <div class="glow two"></div>
+
+  <main class="card" id="card">
+    <div class="tape"></div>
+
+    <div class="avatar">S</div>
+    <h1>Sergio</h1>
+    <div class="role"><span id="typed"></span><span class="cursor">&nbsp;</span></div>
+
+    <p class="bio">
+      Estudiante de Criminología. Me interesa entender por qué ocurre el delito,
+      cómo se investiga y cómo se puede prevenir.
+    </p>
+
+    <div class="tags">
+      <span class="tag">🔍 Investigación</span>
+      <span class="tag">🧠 Psicología criminal</span>
+      <span class="tag">⚖️ Justicia</span>
+    </div>
+
+    <div class="buttons">
+      <a class="btn primary" href="https://www.wikipedia.org" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        Abrir Wikipedia
+      </a>
+      <a class="btn" href="https://es.wikipedia.org/wiki/Criminolog%C3%ADa" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        Criminología en Wikipedia
+      </a>
+      <button class="btn secret" id="secretBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Mensaje secreto
+      </button>
+    </div>
+
+    <footer>© <span id="year"></span> Sergio · Tarjeta digital</footer>
+  </main>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="fileTitle">
+    <div class="file">
+      <div class="stamp">CONFIDENCIAL</div>
+      <h2 id="fileTitle">EXPEDIENTE Nº 0451</h2>
+      <p id="secretText"></p>
+      <button class="close" id="closeBtn" type="button">Cerrar expediente</button>
+    </div>
+  </div>
+
+  <script>
+    // ===== Año del pie =====
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // ===== Efecto máquina de escribir para la carrera =====
+    const roles = ['Criminología', 'Analista del delito', 'Futuro criminólogo'];
+    const typed = document.getElementById('typed');
+    let r = 0, i = 0, borrando = false;
+    function escribir() {
+      const palabra = roles[r];
+      typed.textContent = palabra.slice(0, i);
+      if (!borrando && i < palabra.length) { i++; setTimeout(escribir, 90); }
+      else if (!borrando) { borrando = true; setTimeout(escribir, 1800); }
+      else if (i > 0) { i--; setTimeout(escribir, 45); }
+      else { borrando = false; r = (r + 1) % roles.length; setTimeout(escribir, 300); }
+    }
+    escribir();
+
+    // ===== Mensaje secreto =====
+    const mensajes = [
+      'Caso resuelto: el verdadero culpable siempre deja una pista. Solo hay que saber mirar. 🕵️',
+      'Dato clasificado: Sergio resuelve misterios antes de que termine el café. ☕',
+      'Nota interna: "Elemental" no es solo una palabra, es un estilo de vida. 🔎',
+      'Has descubierto el expediente oculto. Tienes madera de investigador. 🏅'
+    ];
+    const modal = document.getElementById('modal');
+    const secretText = document.getElementById('secretText');
+    let timer;
+
+    function abrirSecreto() {
+      const msg = mensajes[Math.floor(Math.random() * mensajes.length)];
+      secretText.textContent = '';
+      modal.classList.add('open');
+      clearInterval(timer);
+      let k = 0;
+      timer = setInterval(() => {
+        secretText.textContent = msg.slice(0, ++k);
+        if (k >= msg.length) clearInterval(timer);
+      }, 28);
+      document.getElementById('closeBtn').focus();
+    }
+    function cerrarSecreto() {
+      modal.classList.remove('open');
+      clearInterval(timer);
+    }
+
+    document.getElementById('secretBtn').addEventListener('click', abrirSecreto);
+    document.getElementById('closeBtn').addEventListener('click', cerrarSecreto);
+    modal.addEventListener('click', e => { if (e.target === modal) cerrarSecreto(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarSecreto(); });
+
+    // ===== Inclinación 3D de la tarjeta con el ratón =====
+    const card = document.getElementById('card');
+    if (window.matchMedia('(hover: hover)').matches) {
+      document.addEventListener('mousemove', e => {
+        const x = (e.clientX / window.innerWidth - 0.5) * 8;
+        const y = (e.clientY / window.innerHeight - 0.5) * -8;
+        card.style.transform = `perspective(900px) rotateY(${x}deg) rotateX(${y}deg)`;
+      });
+      document.addEventListener('mouseleave', () => { card.style.transform = ''; });
+    }
+
+    // ===== Fondo de partículas conectadas =====
+    const canvas = document.getElementById('bg');
+    const ctx = canvas.getContext('2d');
+    let w, h, puntos = [];
+    function redimensionar() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+      const n = Math.min(70, Math.floor((w * h) / 18000));
+      puntos = Array.from({ length: n }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35
+      }));
+    }
+    function dibujar() {
+      ctx.clearRect(0, 0, w, h);
+      for (let a = 0; a < puntos.length; a++) {
+        const p = puntos[a];
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0 || p.x > w) p.vx *= -1;
+        if (p.y < 0 || p.y > h) p.vy *= -1;
+        ctx.fillStyle = 'rgba(255,255,255,0.35)';
+        ctx.beginPath(); ctx.arc(p.x, p.y, 1.4, 0, Math.PI * 2); ctx.fill();
+        for (let b = a + 1; b < puntos.length; b++) {
+          const q = puntos[b];
+          const d = Math.hypot(p.x - q.x, p.y - q.y);
+          if (d < 130) {
+            ctx.strokeStyle = `rgba(200,16,46,${0.18 * (1 - d / 130)})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(dibujar);
+    }
+    window.addEventListener('resize', redimensionar);
+    redimensionar();
+    dibujar();
+  </script>
+</body>
+</html>
